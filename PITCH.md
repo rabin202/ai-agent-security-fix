@@ -6,6 +6,8 @@ Prompt Cam is a one-page web tool built on the hardened sales assistant in this 
 
 Run it: `.\.venv\Scripts\python -m promptcam` (nothing to install).
 
+**Approval Inbox.** Set "a person says" to *Wait for my click*. The run then pauses at every risky action (an email, a meeting, a discount above 10%) and shows a card with **Approve** and **Reject** buttons. Your click is the answer the assistant gets. If nobody clicks within 120 seconds, the answer is No.
+
 ## Who it is for
 
 - **Teams that are about to ship an AI agent** (sales, support, operations) and need to show their security reviewer more than a promise.
