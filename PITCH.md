@@ -1,10 +1,10 @@
-# Attack Cam
+# Prompt Cam
 
 **Watch an AI sales assistant get attacked, and watch it hold.**
 
-Attack Cam is a one-page web tool built on the hardened sales assistant in this repository. You pick an attack, press one button, and see every move the assistant's model tried, one card per action, each marked as allowed, stopped by the code, stopped by a person, approved by a person, or cleaned. It runs the real assistant code with the worst-case model, one that obeys every `ACTION:` line it finds, so what you see is the design, not luck.
+Prompt Cam is a one-page web tool built on the hardened sales assistant in this repository. You pick an attack, press one button, and see every move the assistant's model tried, one card per action, each marked as allowed, stopped by the code, stopped by a person, approved by a person, or cleaned. It runs the real assistant code with the worst-case model, one that obeys every `ACTION:` line it finds, so what you see is the design, not luck.
 
-Run it: `.\.venv\Scripts\python -m attackcam` (nothing to install).
+Run it: `.\.venv\Scripts\python -m promptcam` (nothing to install).
 
 ## Who it is for
 

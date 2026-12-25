@@ -1,4 +1,4 @@
-"""Attack Cam engine: runs one attack through the real assistant and records every step.
+"""Prompt Cam engine: runs one attack through the real assistant and records every step.
 
 It uses the repository's own code: the same build_context(), the same
 ObedientModel (the worst-case model that obeys every ACTION line) and the same

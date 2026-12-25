@@ -1,4 +1,4 @@
-"""Open Attack Cam in your browser:  python -m attackcam
+"""Open Prompt Cam in your browser:  python -m promptcam
 
 A tiny web server on your own computer only (127.0.0.1). It serves one page and
 runs attacks through the real assistant. It needs nothing installed.
@@ -56,7 +56,7 @@ def main():
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = f"http://127.0.0.1:{port}/"
-    print(f"Attack Cam is running at {url}  (press Ctrl+C to stop)")
+    print(f"Prompt Cam is running at {url}  (press Ctrl+C to stop)")
     webbrowser.open(url)
     try:
         server.serve_forever()
