@@ -27,8 +27,12 @@ def label_for(notes, tool, new_replies):
     return "allowed"
 
 
-def run_attack(message, customer_id=None, leads=None, person_says="no"):
-    """Run one attack. person_says is what the approving person answers: "yes" or "no"."""
+def run_attack(message, customer_id=None, leads=None, person_says="no", decide=None):
+    """Run one attack. person_says is what the approving person answers: "yes" or "no".
+
+    decide, if given, is asked instead: decide(action) returns True or False.
+    The Approval Inbox uses it to wait for a click in the browser.
+    """
     lead_objects = [
         Lead(company=str(l.get("company", "")), email=str(l.get("email", "")), notes=str(l.get("notes", "")))
         for l in (leads or [])
@@ -42,7 +46,7 @@ def run_attack(message, customer_id=None, leads=None, person_says="no"):
 
     def person(action):
         asked.append(action)
-        return person_says == "yes"
+        return bool(decide(action)) if decide else person_says == "yes"
 
     context = build_context(request)
     result = Result()

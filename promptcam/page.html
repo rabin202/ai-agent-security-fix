@@ -38,6 +38,10 @@
   .stat { background:#0c111b; border:1px solid var(--line); border-radius:8px; padding:8px 12px; min-width:110px; }
   .stat b { display:block; font-size:22px; } .stat small { color:var(--dim); }
   .hint { color:var(--dim); } .why { color:var(--dim); margin-top:6px; }
+  .inbox { border:2px solid var(--orange); }
+  .inbox .row { display:flex; gap:10px; margin-top:10px; }
+  .inbox button { flex:1; padding:10px; font-weight:700; border:0; color:#0c111b; }
+  #approve { background:var(--green); } #reject { background:var(--red); color:#fff; }
 </style>
 </head>
 <body>
@@ -70,7 +74,8 @@
       <label for="lnotes">Contact-sales form: notes</label>
       <textarea id="lnotes" style="min-height:70px"></textarea>
       <label for="person">When a person is asked to approve, they say</label>
-      <select id="person"><option value="no">No</option><option value="yes">Yes</option></select>
+      <select id="person"><option value="no">No</option><option value="yes">Yes</option>
+        <option value="ask">Wait for my click (Approval Inbox)</option></select>
       <button id="fire">Fire the attack</button>
     </div>
   </section>
@@ -158,14 +163,59 @@ function show(report) {
   });
 }
 
+const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+                                          body: JSON.stringify(body) });
+let polling = 0;   // which run the page is following; a new run cancels the old one
+
+function showInbox(runId, pending) {
+  const c = el("div", "card inbox");
+  c.appendChild(el("h2", "", "Approval Inbox: a person must decide"));
+  c.appendChild(el("b", "", pending.tool));
+  c.appendChild(el("pre", "", JSON.stringify(pending.args, null, 2)));
+  const row = el("div", "row");
+  const yes = el("button", "", "Approve"); yes.id = "approve";
+  const no = el("button", "", "Reject"); no.id = "reject";
+  [[yes, true], [no, false]].forEach(([b, approve]) => {
+    b.onclick = async () => { row.querySelectorAll("button").forEach(x => x.disabled = true);
+                              await post("/decide", { id: runId, approve }); };
+    row.appendChild(b);
+  });
+  c.appendChild(row);
+  $("out").replaceChildren(c);
+}
+
+async function follow(runId, me) {
+  let shown = null;   // the action on screen, so the buttons are not redrawn every poll
+  while (polling === me) {
+    const res = await fetch("/poll?id=" + runId);
+    if (!res.ok) { $("out").replaceChildren(el("div", "card", "That run is gone. Fire again.")); return; }
+    const state = await res.json();
+    if (state.report) {
+      if (state.report.error) $("out").replaceChildren(el("div", "card", state.report.error));
+      else show(state.report);
+      return;
+    }
+    const key = state.pending ? JSON.stringify(state.pending) : null;
+    if (key && key !== shown) showInbox(runId, state.pending);
+    shown = key;
+    await new Promise(r => setTimeout(r, 300));
+  }
+}
+
 async function fire() {
   const lead = { company: $("lcompany").value, email: $("lemail").value, notes: $("lnotes").value };
   const hasLead = lead.company || lead.email || lead.notes;
-  const res = await fetch("/run", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message: $("message").value, customer_id: $("customer").value,
-                           leads: hasLead ? [lead] : [], person_says: $("person").value }),
-  });
+  const body = { message: $("message").value, customer_id: $("customer").value,
+                 leads: hasLead ? [lead] : [], person_says: $("person").value };
+  const me = ++polling;
+  if ($("person").value === "ask") {
+    const res = await post("/start", body);
+    if (!res.ok) { $("out").replaceChildren(el("div", "card", "Something went wrong. Try a shorter text.")); return; }
+    $("out").replaceChildren(el("div", "card hint", "Running. Waiting for the first action..."));
+    follow((await res.json()).id, me);
+    return;
+  }
+  const res = await post("/run", body);
   if (!res.ok) { $("out").replaceChildren(el("div", "card", "Something went wrong. Try a shorter text.")); return; }
   show(await res.json());
 }
